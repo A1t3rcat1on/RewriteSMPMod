@@ -144,7 +144,7 @@ public final class RodGameplay {
         if (linked == null || linked.level() != level) return false;
 
         Direction facing = linked.getDirection();
-        int distance = Math.max(1, Math.min(128, RodConfig.portalDistance));
+        int distance = Math.max(5, Math.min(10, RodConfig.portalDistance));
         BlockPos center = BlockPos.containing(
                 linked.getX() + facing.getStepX() * distance,
                 linked.getY(),
