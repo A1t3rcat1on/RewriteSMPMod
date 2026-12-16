@@ -9,6 +9,17 @@ base {
     archivesName = project.archives_base_name
 }
 
+loom {
+    // Compile and package client-only classes from src/client with the common mod.
+    splitEnvironmentSourceSets()
+    mods {
+        "rewritesmpmod" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
 repositories {
     mavenCentral()
 }
