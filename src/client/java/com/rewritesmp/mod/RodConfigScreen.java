@@ -1,10 +1,14 @@
 package com.rewritesmp.mod;
 
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 public final class RodConfigScreen extends Screen {
+    private enum Category { RODS, GENERAL, EFFECTS, ABOUT }
+    private Category selected = Category.RODS;
+
     private int portalDistance = RodConfig.portalDistance;
     private int mobTotal = RodConfig.mobTotal;
     private int mobOneIndex;
@@ -17,16 +21,14 @@ public final class RodConfigScreen extends Screen {
     };
 
     public RodConfigScreen() {
-        super(Text.literal("Rewrite SMP - Rod Settings"));
+        super(Component.literal("Rewrite SMP Settings"));
         mobOneIndex = indexOf(RodConfig.mobOne);
         mobTwoIndex = indexOf(RodConfig.mobTwo);
         mobThreeIndex = indexOf(RodConfig.mobThree);
     }
 
     private int indexOf(String id) {
-        for (int i = 0; i < MOBS.length; i++) {
-            if (mobId(i).equals(id)) return i;
-        }
+        for (int i = 0; i < MOBS.length; i++) if (mobId(i).equals(id)) return i;
         return 8;
     }
 
@@ -46,64 +48,92 @@ public final class RodConfigScreen extends Screen {
 
     @Override
     protected void init() {
-        int center = this.width / 2;
-        int top = this.height / 2 - 90;
-        addDrawableChild(ButtonWidget.builder(distanceText(), b -> {
-            portalDistance = portalDistance >= 128 ? 1 : portalDistance + 1;
-            b.setMessage(distanceText());
-        }).dimensions(center - 150, top, 300, 20).build());
+        clearWidgets();
+        int sideWidth = 112;
+        int centerX = sideWidth + (width - sideWidth) / 2;
+        int top = height / 2 - 88;
 
-        addDrawableChild(ButtonWidget.builder(mobText(1, mobOneIndex), b -> {
-            mobOneIndex = (mobOneIndex + 1) % 8;
-            b.setMessage(mobText(1, mobOneIndex));
-        }).dimensions(center - 150, top + 28, 300, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Rods"), b -> {
+            selected = Category.RODS;
+            rebuildWidgets();
+        }).bounds(8, 35, 96, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("General"), b -> {
+            selected = Category.GENERAL;
+            rebuildWidgets();
+        }).bounds(8, 59, 96, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Effects"), b -> {
+            selected = Category.EFFECTS;
+            rebuildWidgets();
+        }).bounds(8, 83, 96, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("About"), b -> {
+            selected = Category.ABOUT;
+            rebuildWidgets();
+        }).bounds(8, 107, 96, 20).build());
 
-        addDrawableChild(ButtonWidget.builder(mobText(2, mobTwoIndex), b -> {
-            mobTwoIndex = (mobTwoIndex + 1) % 9;
-            b.setMessage(mobText(2, mobTwoIndex));
-        }).dimensions(center - 150, top + 52, 300, 20).build());
+        if (selected == Category.RODS) {
+            addRenderableWidget(Button.builder(distanceText(), b -> {
+                portalDistance = portalDistance >= 128 ? 1 : portalDistance + 1;
+                b.setMessage(distanceText());
+            }).bounds(centerX - 145, top, 290, 20).build());
 
-        addDrawableChild(ButtonWidget.builder(mobText(3, mobThreeIndex), b -> {
-            mobThreeIndex = (mobThreeIndex + 1) % 9;
-            b.setMessage(mobText(3, mobThreeIndex));
-        }).dimensions(center - 150, top + 76, 300, 20).build());
+            addRenderableWidget(Button.builder(mobText(1, mobOneIndex), b -> {
+                mobOneIndex = (mobOneIndex + 1) % 8;
+                b.setMessage(mobText(1, mobOneIndex));
+            }).bounds(centerX - 145, top + 28, 290, 20).build());
 
-        addDrawableChild(ButtonWidget.builder(totalText(), b -> {
-            mobTotal = mobTotal >= 30 ? 1 : mobTotal + 1;
-            b.setMessage(totalText());
-        }).dimensions(center - 150, top + 104, 300, 20).build());
+            addRenderableWidget(Button.builder(mobText(2, mobTwoIndex), b -> {
+                mobTwoIndex = (mobTwoIndex + 1) % 9;
+                b.setMessage(mobText(2, mobTwoIndex));
+            }).bounds(centerX - 145, top + 52, 290, 20).build());
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Save"), b -> {
-            RodConfig.setPortalDistance(portalDistance);
-            RodConfig.setMobTotal(mobTotal);
-            RodConfig.mobOne = mobId(mobOneIndex);
-            RodConfig.mobTwo = mobId(mobTwoIndex);
-            RodConfig.mobThree = mobId(mobThreeIndex);
-            close();
-        }).dimensions(center - 75, top + 136, 150, 20).build());
+            addRenderableWidget(Button.builder(mobText(3, mobThreeIndex), b -> {
+                mobThreeIndex = (mobThreeIndex + 1) % 9;
+                b.setMessage(mobText(3, mobThreeIndex));
+            }).bounds(centerX - 145, top + 76, 290, 20).build());
+
+            addRenderableWidget(Button.builder(totalText(), b -> {
+                mobTotal = mobTotal >= 30 ? 1 : mobTotal + 1;
+                b.setMessage(totalText());
+            }).bounds(centerX - 145, top + 104, 290, 20).build());
+
+            addRenderableWidget(Button.builder(Component.literal("Save"), b -> {
+                RodConfig.setPortalDistance(portalDistance);
+                RodConfig.setMobTotal(mobTotal);
+                RodConfig.mobOne = mobId(mobOneIndex);
+                RodConfig.mobTwo = mobId(mobTwoIndex);
+                RodConfig.mobThree = mobId(mobThreeIndex);
+                onClose();
+            }).bounds(centerX - 65, top + 136, 130, 20).build());
+        }
     }
 
-    private Text distanceText() {
-        return Text.literal("Portal distance: " + portalDistance + " blocks");
+    private Component distanceText() {
+        return Component.literal("Portal distance: " + portalDistance + " blocks");
     }
 
-    private Text totalText() {
-        return Text.literal("Total mobs: " + mobTotal);
+    private Component totalText() {
+        return Component.literal("Total mobs: " + mobTotal);
     }
 
-    private Text mobText(int slot, int index) {
-        return Text.literal("Mob " + slot + ": " + MOBS[index]);
+    private Component mobText(int slot, int index) {
+        return Component.literal("Mob " + slot + ": " + MOBS[index]);
     }
 
     @Override
-    public void render(net.minecraft.client.gui.DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX, mouseY, delta);
-        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 112, 0xFFFFFF);
-        super.render(context, mouseX, mouseY, delta);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(font, title, width / 2, 14, 0xFFFFFF);
+        graphics.fill(0, 0, 112, height, 0xAA202020);
+        graphics.drawString(font, Component.literal("CATEGORIES"), 10, 17, 0xAAAAAA);
+        if (selected != Category.RODS) {
+            graphics.drawCenteredString(font, Component.literal("There are nothing in here."),
+                    112 + (width - 112) / 2, height / 2, 0xFFFFFF);
+        }
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
-    public boolean shouldPause() {
+    public boolean isPauseScreen() {
         return false;
     }
 }
