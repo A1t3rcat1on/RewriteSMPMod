@@ -72,7 +72,7 @@ public final class RodConfigScreen extends Screen {
 
         if (selected == Category.RODS) {
             addRenderableWidget(Button.builder(distanceText(), b -> {
-                portalDistance = portalDistance >= 128 ? 1 : portalDistance + 1;
+                portalDistance = portalDistance >= 10 ? 5 : portalDistance + 1;
                 b.setMessage(distanceText());
             }).bounds(centerX - 145, top, 290, 20).build());
 
