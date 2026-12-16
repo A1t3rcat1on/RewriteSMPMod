@@ -73,13 +73,16 @@ public final class RodGameplay {
 
     private static void triggerWindBurst(ServerLevel level, Vec3 target, Player owner) {
         for (int i = 0; i < 100; i++) {
-            EntityType<?> chickenType = BuiltInRegistries.ENTITY_TYPE.get(Identifier.fromNamespaceAndPath("minecraft", "chicken"));
+            EntityType<?> chickenType = BuiltInRegistries.ENTITY_TYPE
+                    .get(Identifier.fromNamespaceAndPath("minecraft", "chicken"))
+                    .map(reference -> reference.value()).orElse(null);
+            if (chickenType == null) return;
             Entity chicken = chickenType.create(level, EntitySpawnReason.TRIGGERED);
             if (chicken == null) continue;
-            double angle = level.random.nextDouble() * Math.PI * 2.0;
-            double radius = 1.0 + level.random.nextDouble() * 2.0;
+            double angle = i * 2.399963229728653;
+            double radius = 1.0 + (i % 7) / 7.0;
             chicken.setPos(target.x + Math.cos(angle) * radius,
-                    target.y + 1.0 + level.random.nextDouble() * 2.0,
+                    target.y + 1.0 + (i % 3) * 0.5,
                     target.z + Math.sin(angle) * radius);
             if (chicken instanceof Mob mob) mob.addEffect(new MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 1));
             level.addFreshEntity(chicken);
@@ -119,8 +122,8 @@ public final class RodGameplay {
             for (int i = 0; i < count; i++) {
                 Entity entity = selected.get(slot).create(level, EntitySpawnReason.TRIGGERED);
                 if (entity == null) continue;
-                double offsetX = (level.random.nextDouble() - 0.5) * 2.0;
-                double offsetZ = (level.random.nextDouble() - 0.5) * 2.0;
+                double offsetX = (((i * 37 + slot * 13) % 19) / 19.0 - 0.5) * 2.0;
+                double offsetZ = (((i * 23 + slot * 7) % 17) / 17.0 - 0.5) * 2.0;
                 entity.setPos(spawnAt.getX() + 0.5 + offsetX,
                         spawnAt.getY(), spawnAt.getZ() + 0.5 + offsetZ);
                 if (level.addFreshEntity(entity)) spawned++;
@@ -133,7 +136,8 @@ public final class RodGameplay {
         if (id == null || id.equals("none")) return;
         String path = id.startsWith("minecraft:") ? id.substring("minecraft:".length()) : id;
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(
-                Identifier.fromNamespaceAndPath("minecraft", path));
+                Identifier.fromNamespaceAndPath("minecraft", path))
+                .map(reference -> reference.value()).orElse(null);
         if (type != null) selected.add(type);
     }
 
