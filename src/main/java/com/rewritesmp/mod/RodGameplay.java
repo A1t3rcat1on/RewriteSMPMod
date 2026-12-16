@@ -7,13 +7,15 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Chicken;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.ServerLevel;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -62,8 +64,7 @@ public final class RodGameplay {
             UUID linkedId = PORTAL_LINKS.get(owner.getUUID());
             if (linkedId == null && struck instanceof Player linked && linked != owner) {
                 PORTAL_LINKS.put(owner.getUUID(), linked.getUUID());
-                owner.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                        "Portal link set to " + linked.getName().getString() + ". Cast again to create the portal."), true);
+                owner.sendSystemMessage(net.minecraft.network.chat.Component.literal("Portal link set to " + linked.getName().getString() + ". Cast again to create the portal."));
             } else if (linkedId != null && createLinkedPortal(level, owner)) {
                 rod.shrink(1);
             }
@@ -72,14 +73,15 @@ public final class RodGameplay {
 
     private static void triggerWindBurst(ServerLevel level, Vec3 target, Player owner) {
         for (int i = 0; i < 100; i++) {
-            Chicken chicken = EntityType.CHICKEN.create(level, EntitySpawnReason.TRIGGERED);
+            EntityType<?> chickenType = BuiltInRegistries.ENTITY_TYPE.get(Identifier.fromNamespaceAndPath("minecraft", "chicken"));
+            Entity chicken = chickenType.create(level, EntitySpawnReason.TRIGGERED);
             if (chicken == null) continue;
             double angle = level.random.nextDouble() * Math.PI * 2.0;
             double radius = 1.0 + level.random.nextDouble() * 2.0;
             chicken.setPos(target.x + Math.cos(angle) * radius,
                     target.y + 1.0 + level.random.nextDouble() * 2.0,
                     target.z + Math.sin(angle) * radius);
-            chicken.addEffect(new MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 1));
+            if (chicken instanceof Mob mob) mob.addEffect(new MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 1));
             level.addFreshEntity(chicken);
         }
 
@@ -129,17 +131,9 @@ public final class RodGameplay {
 
     private static void addMob(List<EntityType<?>> selected, String id) {
         if (id == null || id.equals("none")) return;
-        EntityType<?> type = switch (id) {
-            case "minecraft:warden" -> EntityType.WARDEN;
-            case "minecraft:wither" -> EntityType.WITHER;
-            case "minecraft:zombie" -> EntityType.ZOMBIE;
-            case "minecraft:skeleton" -> EntityType.SKELETON;
-            case "minecraft:husk" -> EntityType.HUSK;
-            case "minecraft:creeper" -> EntityType.CREEPER;
-            case "minecraft:wither_skeleton" -> EntityType.WITHER_SKELETON;
-            case "minecraft:spider" -> EntityType.SPIDER;
-            default -> null;
-        };
+        String path = id.startsWith("minecraft:") ? id.substring("minecraft:".length()) : id;
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(
+                Identifier.fromNamespaceAndPath("minecraft", path));
         if (type != null) selected.add(type);
     }
 
