@@ -8,6 +8,9 @@
     "A1t3rcat1on"
   ],
   "environment": "*",
+  "mixins": [
+    "rewritesmpmod.mixins.json"
+  ],
   "entrypoints": {
     "main": [
       "com.rewritesmp.mod.RewriteSMPMod"
