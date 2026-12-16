@@ -10,6 +10,7 @@ public final class RewriteSMPMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        LOGGER.info("RewriteSMPMod initialized. Rod features are under development.");
+        RWItems.register();
+        LOGGER.info("RewriteSMPMod initialized.");
     }
 }
