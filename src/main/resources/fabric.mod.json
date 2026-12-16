@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "rewritesmpmod",
+  "version": "${version}",
+  "name": "RewriteSMPMod",
+  "description": "Custom gameplay items and systems for Rewrite SMP.",
+  "authors": ["A1t3rcat1on"],
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.rewritesmp.mod.RewriteSMPMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
