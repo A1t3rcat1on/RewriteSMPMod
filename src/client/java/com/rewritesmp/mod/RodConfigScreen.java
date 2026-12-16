@@ -1,6 +1,6 @@
 package com.rewritesmp.mod;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -122,9 +122,9 @@ public final class RodConfigScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, 14, 0xFFFFFF);
+        graphics.centeredText(font, title, width / 2, 14, 0xFFFFFFFF);
         graphics.fill(0, 0, 112, height, 0xAA202020);
-        graphics.drawString(font, Component.literal("CATEGORIES"), 10, 17, 0xAAAAAA);
+        graphics.text(font, Component.literal("CATEGORIES"), 10, 17, 0xFFAAAAAA);
         if (selected != Category.RODS) {
             graphics.drawCenteredString(font, Component.literal("There are nothing in here."),
                     112 + (width - 112) / 2, height / 2, 0xFFFFFF);
