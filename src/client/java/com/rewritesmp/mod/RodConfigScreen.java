@@ -6,8 +6,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public final class RodConfigScreen extends Screen {
-    private enum Category { RODS, GENERAL, EFFECTS, ABOUT }
-    private Category selected = Category.RODS;
+    private enum Category { HOME, ITEMS, RODS, TEAMS }
+    private Category selected = Category.HOME;
 
     private int portalDistance = RodConfig.portalDistance;
     private int mobTotal = RodConfig.mobTotal;
@@ -53,20 +53,20 @@ public final class RodConfigScreen extends Screen {
         int centerX = sideWidth + (width - sideWidth) / 2;
         int top = height / 2 - 88;
 
+        addRenderableWidget(Button.builder(Component.literal("Home"), b -> {
+            selected = Category.HOME;
+            rebuildWidgets();
+        }).bounds(8, 35, 96, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Items"), b -> {
+            selected = Category.ITEMS;
+            rebuildWidgets();
+        }).bounds(8, 59, 96, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Rods"), b -> {
             selected = Category.RODS;
             rebuildWidgets();
-        }).bounds(8, 35, 96, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("General"), b -> {
-            selected = Category.GENERAL;
-            rebuildWidgets();
-        }).bounds(8, 59, 96, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Effects"), b -> {
-            selected = Category.EFFECTS;
-            rebuildWidgets();
         }).bounds(8, 83, 96, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("About"), b -> {
-            selected = Category.ABOUT;
+        addRenderableWidget(Button.builder(Component.literal("Teams"), b -> {
+            selected = Category.TEAMS;
             rebuildWidgets();
         }).bounds(8, 107, 96, 20).build());
 
