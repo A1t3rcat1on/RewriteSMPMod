@@ -170,7 +170,6 @@ public final class RodConfigScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         int left = panelLeft();
         int top = panelTop();
         int pw = panelWidth();
@@ -182,24 +181,30 @@ public final class RodConfigScreen extends Screen {
         graphics.fill(left, top, left + pw, top + ph, 0xE814171E);
         graphics.fill(left, top, left + side, top + ph, 0xF20F1218);
         graphics.fill(left + side, top, left + side + 1, top + ph, 0xFF343947);
+        if (selected == Category.RODS && !customizing) {
+            graphics.fill(contentX, top + 78, contentX + contentW, top + 154, 0xFF242A35);
+            int cardY = top + ph - 92;
+            graphics.fill(contentX, cardY - 12, contentX + contentW, cardY + 42, 0xFF191D26);
+        } else if (selected == Category.RODS) {
+            graphics.fill(contentX, top + 102, contentX + contentW, top + ph - 60, 0xFF242A35);
+        }
+
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+
         graphics.text(font, Component.literal("REWRITE SMP"), left + 14, top + 16, 0xFFFFFFFF);
         graphics.text(font, Component.literal("CATEGORIES"), left + 12, top + 39, 0xFF929BAA);
-
         if (selected == Category.RODS) {
             String heading = customizing ? rodName() + " Settings" : "Rods";
             graphics.text(font, Component.literal(heading), contentX, top + 20, 0xFFFFFFFF);
             if (!customizing) {
                 graphics.text(font, Component.literal("Select a rod. Right-click its card to customize."), contentX, top + 48, 0xFFB5BBC7);
-                graphics.fill(contentX, top + 78, contentX + contentW, top + 154, 0xFF242A35);
                 graphics.text(font, Component.literal(rodName()), contentX + 12, top + 91, 0xFFFFFFFF);
                 graphics.text(font, Component.literal(rodDescription()), contentX + 12, top + 113, 0xFFB5BBC7);
                 graphics.text(font, Component.literal("SELECTED"), contentX + contentW - 62, top + 91, 0xFFB69AFF);
                 int cardY = top + ph - 92;
-                graphics.fill(contentX, cardY - 12, contentX + contentW, cardY + 42, 0xFF191D26);
                 graphics.text(font, Component.literal("AVAILABLE RODS"), contentX + 8, cardY - 4, 0xFF929BAA);
             } else {
                 graphics.text(font, Component.literal("Change the settings for this rod below."), contentX, top + 78, 0xFFB5BBC7);
-                graphics.fill(contentX, top + 102, contentX + contentW, top + ph - 60, 0xFF242A35);
             }
         } else {
             graphics.text(font, Component.literal(selected.name()), contentX, top + 20, 0xFFFFFFFF);
