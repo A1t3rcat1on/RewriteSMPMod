@@ -1,8 +1,8 @@
 package com.rewritesmp.mod;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandManager;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
@@ -29,7 +29,7 @@ public final class RewriteSMPClient implements ClientModInitializer {
         });
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-                dispatcher.register(FabricClientCommandManager.literal("rewritesmp")
+                dispatcher.register(ClientCommandManager.literal("rewritesmp")
                         .executes(context -> {
                             Minecraft.getInstance().gui.setScreen(new RodConfigScreen());
                             return 1;
