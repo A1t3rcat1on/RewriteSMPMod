@@ -120,16 +120,14 @@ public final class RodConfigScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         graphics.centeredText(font, title, width / 2, 14, 0xFFFFFFFF);
-        graphics.fill(0, 0, 112, height, 0xAA202020);
         graphics.text(font, Component.literal("CATEGORIES"), 10, 17, 0xFFAAAAAA);
         if (selected != Category.RODS) {
-            graphics.drawCenteredString(font, Component.literal("There are nothing in here."),
-                    112 + (width - 112) / 2, height / 2, 0xFFFFFF);
+            graphics.centeredText(font, Component.literal("There are nothing in here."),
+                    112 + (width - 112) / 2, height / 2, 0xFFFFFFFF);
         }
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
