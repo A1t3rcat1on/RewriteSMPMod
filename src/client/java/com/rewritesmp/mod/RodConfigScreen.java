@@ -115,7 +115,7 @@ public final class RodConfigScreen extends Screen {
                     Minecraft mc = Minecraft.getInstance();
                     if (mc.player != null && mc.player.connection != null) {
                         String[] ids = {"wind_charge_rod", "mob_spawner_rod", "portal_link_rod"};
-                        mc.player.connection.sendCommand("give @s rewritesmpmod:" + ids[selectedIndex]);
+                        mc.player.connection.sendCommand("give @s rewritesmpmod:" + ids[selectedIndex] + "[custom_data={rewritesmp_rod:\"" + new String[]{ "wind_charge", "mob_spawner", "portal_link" }[selectedIndex] + "\"}]");
                     }
                     return true;
                 }
