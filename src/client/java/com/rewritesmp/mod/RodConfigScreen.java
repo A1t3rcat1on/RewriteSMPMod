@@ -81,23 +81,14 @@ public final class RodConfigScreen extends Screen {
 
         if (selected != Category.RODS) return;
 
-        if (!customizing) {
-            int cardY = top + panelHeight() - 92;
-            int gap = 8;
-            int cardW = (contentW - gap * 2) / 3;
-            addRenderableWidget(rodCard(Rod.WIND_CHARGE, "Wind Charge Rod", contentX, cardY, cardW));
-            addRenderableWidget(rodCard(Rod.MOB_SPAWNER, "Mob Spawner Rod", contentX + cardW + gap, cardY, cardW));
-            addRenderableWidget(rodCard(Rod.PORTAL_LINK, "Portal Link Rod", contentX + (cardW + gap) * 2, cardY, cardW));
-            addRenderableWidget(Button.builder(Component.literal("Customize selected"), b -> {
-                customizing = true;
-                rebuildWidgets();
-            }).bounds(contentX + contentW - 148, top + 116, 148, 22).build());
-        } else {
-            addRenderableWidget(Button.builder(Component.literal("< Back"), b -> {
-                customizing = false;
-                rebuildWidgets();
-            }).bounds(contentX, top + 48, 76, 22).build());
+        int cardY = top + panelHeight() - 92;
+        int gap = 8;
+        int cardW = (contentW - gap * 2) / 3;
+        addRenderableWidget(rodCard(Rod.WIND_CHARGE, "Wind Charge Rod", contentX, cardY, cardW));
+        addRenderableWidget(rodCard(Rod.MOB_SPAWNER, "Mob Spawner Rod", contentX + cardW + gap, cardY, cardW));
+        addRenderableWidget(rodCard(Rod.PORTAL_LINK, "Portal Link Rod", contentX + (cardW + gap) * 2, cardY, cardW));
 
+        if (customizing) {
             int settingsY = top + 112;
             if (selectedRod == Rod.PORTAL_LINK) {
                 addRenderableWidget(Button.builder(distanceText(), b -> {
@@ -122,7 +113,8 @@ public final class RodConfigScreen extends Screen {
                     b.setMessage(totalText());
                 }).bounds(contentX, settingsY + 93, contentW, 24).build());
             } else {
-                addRenderableWidget(Button.builder(Component.literal("No settings available"), b -> {}).bounds(contentX, settingsY, contentW, 24).build());
+                addRenderableWidget(Button.builder(Component.literal("No settings available"), b -> {})
+                        .bounds(contentX, settingsY, contentW, 24).build());
             }
 
             addRenderableWidget(Button.builder(Component.literal("Save"), b -> {
@@ -134,6 +126,11 @@ public final class RodConfigScreen extends Screen {
                 customizing = false;
                 rebuildWidgets();
             }).bounds(contentX + contentW - 92, top + panelHeight() - 48, 92, 22).build());
+        } else {
+            addRenderableWidget(Button.builder(Component.literal("Customize selected"), b -> {
+                customizing = true;
+                rebuildWidgets();
+            }).bounds(contentX + contentW - 148, top + 116, 148, 22).build());
         }
     }
 
@@ -146,7 +143,7 @@ public final class RodConfigScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 1 && selected == Category.RODS && !customizing) {
+        if (button == 1 && selected == Category.RODS) {
             int left = contentLeft();
             int top = panelTop() + panelHeight() - 92;
             int gap = 8;
@@ -181,12 +178,11 @@ public final class RodConfigScreen extends Screen {
         graphics.fill(left, top, left + pw, top + ph, 0xE814171E);
         graphics.fill(left, top, left + side, top + ph, 0xF20F1218);
         graphics.fill(left + side, top, left + side + 1, top + ph, 0xFF343947);
-        if (selected == Category.RODS && !customizing) {
+        if (selected == Category.RODS) {
             graphics.fill(contentX, top + 78, contentX + contentW, top + 154, 0xFF242A35);
+            graphics.fill(contentX, top + 102, contentX + contentW, top + ph - 60, 0xFF242A35);
             int cardY = top + ph - 92;
             graphics.fill(contentX, cardY - 12, contentX + contentW, cardY + 42, 0xFF191D26);
-        } else if (selected == Category.RODS) {
-            graphics.fill(contentX, top + 102, contentX + contentW, top + ph - 60, 0xFF242A35);
         }
 
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
@@ -196,16 +192,14 @@ public final class RodConfigScreen extends Screen {
         if (selected == Category.RODS) {
             String heading = customizing ? rodName() + " Settings" : "Rods";
             graphics.text(font, Component.literal(heading), contentX, top + 20, 0xFFFFFFFF);
-            if (!customizing) {
-                graphics.text(font, Component.literal("Select a rod. Right-click its card to customize."), contentX, top + 48, 0xFFB5BBC7);
-                graphics.text(font, Component.literal(rodName()), contentX + 12, top + 91, 0xFFFFFFFF);
-                graphics.text(font, Component.literal(rodDescription()), contentX + 12, top + 113, 0xFFB5BBC7);
-                graphics.text(font, Component.literal("SELECTED"), contentX + contentW - 62, top + 91, 0xFFB69AFF);
-                int cardY = top + ph - 92;
-                graphics.text(font, Component.literal("AVAILABLE RODS"), contentX + 8, cardY - 4, 0xFF929BAA);
-            } else {
-                graphics.text(font, Component.literal("Change the settings for this rod below."), contentX, top + 78, 0xFFB5BBC7);
-            }
+            graphics.text(font, Component.literal(customizing
+                    ? "Customize this rod. Your rod selection stays below."
+                    : "Select a rod. Right-click its card to customize."), contentX, top + 48, 0xFFB5BBC7);
+            graphics.text(font, Component.literal(rodName()), contentX + 12, top + 91, 0xFFFFFFFF);
+            graphics.text(font, Component.literal(rodDescription()), contentX + 12, top + 113, 0xFFB5BBC7);
+            graphics.text(font, Component.literal("SELECTED"), contentX + contentW - 62, top + 91, 0xFFB69AFF);
+            int cardY = top + ph - 92;
+            graphics.text(font, Component.literal("AVAILABLE RODS"), contentX + 8, cardY - 4, 0xFF929BAA);
         } else {
             graphics.text(font, Component.literal(selected.name()), contentX, top + 20, 0xFFFFFFFF);
             graphics.centeredText(font, Component.literal("There are nothing in here."), contentX + contentW / 2, top + ph / 2, 0xFFB5BBC7);
