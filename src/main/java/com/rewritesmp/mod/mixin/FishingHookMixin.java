@@ -3,17 +3,18 @@ package com.rewritesmp.mod.mixin;
 import com.rewritesmp.mod.RWItems;
 import com.rewritesmp.mod.FishingHookRodAccess;
 import com.rewritesmp.mod.RodGameplay;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.projectile.FishingHook;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(FishingHook.class)
 public abstract class FishingHookMixin implements FishingHookRodAccess {
@@ -23,6 +24,8 @@ public abstract class FishingHookMixin implements FishingHookRodAccess {
     private boolean rewritesmp$abilityTriggered;
     @Unique
     private boolean rewritesmp$offhandRod;
+    @Unique
+    private boolean rewritesmp$linkSetThisCast;
 
     @Override
     public String rewritesmp$getRodType() {
@@ -59,22 +62,28 @@ public abstract class FishingHookMixin implements FishingHookRodAccess {
         }
     }
 
-    @Inject(method = "onHitBlock", at = @At("HEAD"))
-    private void rewritesmp$blockHit(BlockHitResult hit, CallbackInfo ci) {
-        if (!(((FishingHook) (Object) this).level() instanceof net.minecraft.server.level.ServerLevel)) return;
+    // Portal Link only records a player hit on the first cast.
+    @Inject(method = "onHitEntity", at = @At("HEAD"))
+    private void rewritesmp$entityHit(EntityHitResult hit, CallbackInfo ci) {
+        FishingHook hook = (FishingHook) (Object) this;
+        if (!(hook.level() instanceof net.minecraft.server.level.ServerLevel)) return;
         if (rewritesmp$abilityTriggered || rewritesmp$castRod.isEmpty()) return;
-        rewritesmp$abilityTriggered = true;
-        if (RodGameplay.onBlockHit((FishingHook) (Object) this, rewritesmp$castRod, hit)) {
-            rewritesmp$consumeRod();
+        if (RodGameplay.tryLinkPlayer(hook, rewritesmp$castRod, hit.getEntity())) {
+            rewritesmp$linkSetThisCast = true;
+            rewritesmp$abilityTriggered = true;
         }
     }
 
-    @Inject(method = "onHitEntity", at = @At("HEAD"))
-    private void rewritesmp$entityHit(EntityHitResult hit, CallbackInfo ci) {
-        if (!(((FishingHook) (Object) this).level() instanceof net.minecraft.server.level.ServerLevel)) return;
+    // Trigger on reel-in so the ability works even when the bobber is floating in water.
+    @Inject(method = "retrieve(Lnet/minecraft/world/item/ItemStack;)I", at = @At("HEAD"))
+    private void rewritesmp$retrieve(ItemStack rod, CallbackInfoReturnable<Integer> cir) {
+        FishingHook hook = (FishingHook) (Object) this;
+        if (!(hook.level() instanceof net.minecraft.server.level.ServerLevel)) return;
         if (rewritesmp$abilityTriggered || rewritesmp$castRod.isEmpty()) return;
-        rewritesmp$abilityTriggered = true;
-        if (RodGameplay.onEntityHit((FishingHook) (Object) this, rewritesmp$castRod, hit)) {
+        if (rewritesmp$linkSetThisCast) return;
+
+        if (RodGameplay.onRetrieve(hook, rewritesmp$castRod)) {
+            rewritesmp$abilityTriggered = true;
             rewritesmp$consumeRod();
         }
     }
