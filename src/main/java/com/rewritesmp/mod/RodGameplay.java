@@ -31,44 +31,49 @@ public final class RodGameplay {
 
     private RodGameplay() {}
 
-    public static void onBlockHit(net.minecraft.world.entity.projectile.FishingHook hook,
+    public static boolean onBlockHit(net.minecraft.world.entity.projectile.FishingHook hook,
                                   ItemStack rod, BlockHitResult hit) {
-        if (rod == null || rod.isEmpty() || !(hook.level() instanceof ServerLevel level)) return;
+        if (rod == null || rod.isEmpty() || !(hook.level() instanceof ServerLevel level)) return false;
         Player owner = hook.getPlayerOwner();
-        if (owner == null) return;
+        if (owner == null) return false;
 
         Vec3 target = hit.getLocation();
         if (RWItems.hasRodData(rod, "wind_charge") && rod.is(RWItems.WIND_CHARGE_ROD)) {
             triggerWindBurst(level, target, owner);
+            return true;
         } else if (RWItems.hasRodData(rod, "mob_spawner") && rod.is(RWItems.MOB_SPAWNER_ROD)) {
-            spawnConfiguredMobs(level, target);
+            return spawnConfiguredMobs(level, target);
         } else if (RWItems.hasRodData(rod, "portal_link") && rod.is(RWItems.PORTAL_LINK_ROD)) {
-            createLinkedPortal(level, owner);
+            return createLinkedPortal(level, owner);
         }
+        return false;
     }
 
-    public static void onEntityHit(net.minecraft.world.entity.projectile.FishingHook hook,
+    public static boolean onEntityHit(net.minecraft.world.entity.projectile.FishingHook hook,
                                    ItemStack rod, EntityHitResult hit) {
-        if (rod == null || rod.isEmpty() || !(hook.level() instanceof ServerLevel level)) return;
+        if (rod == null || rod.isEmpty() || !(hook.level() instanceof ServerLevel level)) return false;
         Player owner = hook.getPlayerOwner();
-        if (owner == null) return;
+        if (owner == null) return false;
 
         Vec3 target = hit.getLocation();
         Entity struck = hit.getEntity();
 
         if (RWItems.hasRodData(rod, "wind_charge") && rod.is(RWItems.WIND_CHARGE_ROD)) {
             triggerWindBurst(level, target, owner);
+            return true;
         } else if (RWItems.hasRodData(rod, "mob_spawner") && rod.is(RWItems.MOB_SPAWNER_ROD)) {
-            spawnConfiguredMobs(level, target);
+            return spawnConfiguredMobs(level, target);
         } else if (RWItems.hasRodData(rod, "portal_link") && rod.is(RWItems.PORTAL_LINK_ROD)) {
             UUID linkedId = PORTAL_LINKS.get(owner.getUUID());
             if (linkedId == null && struck instanceof Player linked && linked != owner) {
                 PORTAL_LINKS.put(owner.getUUID(), linked.getUUID());
                 owner.sendSystemMessage(net.minecraft.network.chat.Component.literal("Portal link set to " + linked.getName().getString() + ". Cast again to create the portal."));
+                return false;
             } else if (linkedId != null) {
-                createLinkedPortal(level, owner);
+                return createLinkedPortal(level, owner);
             }
         }
+        return false;
     }
 
     private static void triggerWindBurst(ServerLevel level, Vec3 target, Player owner) {
