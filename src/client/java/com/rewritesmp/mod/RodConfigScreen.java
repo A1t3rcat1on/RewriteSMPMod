@@ -1,7 +1,6 @@
 package com.rewritesmp.mod;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -13,12 +12,9 @@ public final class RodConfigScreen extends Screen {
     private Category selected = Category.HOME;
     private Rod selectedRod = Rod.WIND_CHARGE;
     private boolean customizing;
-
     private int portalDistance = RodConfig.portalDistance;
     private int mobTotal = RodConfig.mobTotal;
-    private int mobOneIndex;
-    private int mobTwoIndex;
-    private int mobThreeIndex;
+    private int mobOneIndex, mobTwoIndex, mobThreeIndex;
 
     private static final String[] MOBS = {
             "Warden", "Wither", "Zombie", "Skeleton", "Husk",
@@ -51,162 +47,189 @@ public final class RodConfigScreen extends Screen {
         };
     }
 
-    private int panelLeft() { return Math.max(12, (width - Math.min(780, width - 24)) / 2); }
-    private int panelWidth() { return Math.min(780, width - 24); }
-    private int panelTop() { return Math.max(12, (height - Math.min(570, height - 24)) / 2); }
-    private int panelHeight() { return Math.min(570, height - 24); }
-    private int sideWidth() { return Math.min(154, panelWidth() / 3); }
-    private int contentLeft() { return panelLeft() + sideWidth() + 12; }
-    private int contentWidth() { return panelWidth() - sideWidth() - 24; }
+    private int panelWidth() { return Math.min(900, width - 32); }
+    private int panelHeight() { return Math.min(620, height - 32); }
+    private int left() { return (width - panelWidth()) / 2; }
+    private int top() { return (height - panelHeight()) / 2; }
+    private int sidebar() { return customizing ? 0 : 174; }
+    private int mainX() { return left() + sidebar() + 28; }
+    private int mainW() { return panelWidth() - sidebar() - 56; }
+    private int cardsY() { return top() + panelHeight() - 94; }
+    private int cardGap() { return 12; }
+    private int cardW() { return (mainW() - cardGap() * 2) / 3; }
 
     @Override
     protected void init() {
+        // This screen uses custom-drawn controls rather than Minecraft's default button widgets.
         clearWidgets();
-        int left = panelLeft();
-        int top = panelTop();
-        int side = sideWidth();
-        int contentX = contentLeft();
-        int contentW = contentWidth();
-
-        String[] labels = {"Home", "Items", "Rods", "Teams"};
-        Category[] categories = Category.values();
-        for (int i = 0; i < categories.length; i++) {
-            final Category category = categories[i];
-            int y = top + 54 + i * 34;
-            addRenderableWidget(Button.builder(Component.literal((selected == category ? "▸ " : "") + labels[i]), b -> {
-                selected = category;
-                customizing = false;
-                rebuildWidgets();
-            }).bounds(left + 10, y, side - 20, 26).build());
-        }
-
-        if (selected != Category.RODS) return;
-
-        int cardY = top + panelHeight() - 92;
-        int gap = 8;
-        int cardW = (contentW - gap * 2) / 3;
-        addRenderableWidget(rodCard(Rod.WIND_CHARGE, "Wind Charge Rod", contentX, cardY, cardW));
-        addRenderableWidget(rodCard(Rod.MOB_SPAWNER, "Mob Spawner Rod", contentX + cardW + gap, cardY, cardW));
-        addRenderableWidget(rodCard(Rod.PORTAL_LINK, "Portal Link Rod", contentX + (cardW + gap) * 2, cardY, cardW));
-
-        if (customizing) {
-            int settingsY = top + 112;
-            if (selectedRod == Rod.PORTAL_LINK) {
-                addRenderableWidget(Button.builder(distanceText(), b -> {
-                    portalDistance = portalDistance >= 10 ? 5 : portalDistance + 1;
-                    b.setMessage(distanceText());
-                }).bounds(contentX, settingsY, contentW, 24).build());
-            } else if (selectedRod == Rod.MOB_SPAWNER) {
-                addRenderableWidget(Button.builder(mobText(1, mobOneIndex), b -> {
-                    mobOneIndex = (mobOneIndex + 1) % 8;
-                    b.setMessage(mobText(1, mobOneIndex));
-                }).bounds(contentX, settingsY, contentW, 24).build());
-                addRenderableWidget(Button.builder(mobText(2, mobTwoIndex), b -> {
-                    mobTwoIndex = (mobTwoIndex + 1) % 9;
-                    b.setMessage(mobText(2, mobTwoIndex));
-                }).bounds(contentX, settingsY + 31, contentW, 24).build());
-                addRenderableWidget(Button.builder(mobText(3, mobThreeIndex), b -> {
-                    mobThreeIndex = (mobThreeIndex + 1) % 9;
-                    b.setMessage(mobText(3, mobThreeIndex));
-                }).bounds(contentX, settingsY + 62, contentW, 24).build());
-                addRenderableWidget(Button.builder(totalText(), b -> {
-                    mobTotal = mobTotal >= 30 ? 1 : mobTotal + 1;
-                    b.setMessage(totalText());
-                }).bounds(contentX, settingsY + 93, contentW, 24).build());
-            } else {
-                addRenderableWidget(Button.builder(Component.literal("No settings available"), b -> {})
-                        .bounds(contentX, settingsY, contentW, 24).build());
-            }
-
-            addRenderableWidget(Button.builder(Component.literal("Save"), b -> {
-                RodConfig.setPortalDistance(portalDistance);
-                RodConfig.setMobTotal(mobTotal);
-                RodConfig.mobOne = mobId(mobOneIndex);
-                RodConfig.mobTwo = mobId(mobTwoIndex);
-                RodConfig.mobThree = mobId(mobThreeIndex);
-                customizing = false;
-                rebuildWidgets();
-            }).bounds(contentX + contentW - 92, top + panelHeight() - 48, 92, 22).build());
-        } else {
-            addRenderableWidget(Button.builder(Component.literal("Customize selected"), b -> {
-                customizing = true;
-                rebuildWidgets();
-            }).bounds(contentX + contentW - 148, top + 116, 148, 22).build());
-        }
     }
 
-    private Button rodCard(Rod rod, String name, int x, int y, int w) {
-        return Button.builder(Component.literal((selectedRod == rod ? "◆ " : "") + name), b -> {
-            selectedRod = rod;
-            rebuildWidgets();
-        }).bounds(x, y, w, 38).build();
+    private void save() {
+        RodConfig.setPortalDistance(portalDistance);
+        RodConfig.setMobTotal(mobTotal);
+        RodConfig.mobOne = mobId(mobOneIndex);
+        RodConfig.mobTwo = mobId(mobTwoIndex);
+        RodConfig.mobThree = mobId(mobThreeIndex);
+        customizing = false;
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
+        double mx = event.x();
+        double my = event.y();
         int button = event.button();
-        if (button == 1 && selected == Category.RODS) {
-            int left = contentLeft();
-            int top = panelTop() + panelHeight() - 92;
-            int gap = 8;
-            int cardW = (contentWidth() - gap * 2) / 3;
-            if (mouseY >= top && mouseY <= top + 38) {
-                if (mouseX >= left && mouseX < left + cardW) selectedRod = Rod.WIND_CHARGE;
-                else if (mouseX >= left + cardW + gap && mouseX < left + cardW * 2 + gap) selectedRod = Rod.MOB_SPAWNER;
-                else if (mouseX >= left + (cardW + gap) * 2 && mouseX <= left + contentWidth()) selectedRod = Rod.PORTAL_LINK;
-                else return super.mouseClicked(event, doubleClick);
+
+        if (!customizing && mx >= left() + 12 && mx <= left() + sidebar() - 12) {
+            int navY = top() + 104;
+            if (my >= navY && my < navY + 4 * 46) {
+                int index = (int) ((my - navY) / 46);
+                selected = Category.values()[index];
+                if (selected != Category.RODS) customizing = false;
+                return true;
+            }
+        }
+
+        if (selected == Category.RODS) {
+            int y = cardsY();
+            int x = mainX();
+            if (my >= y && my <= y + 62) {
+                int index = (int) ((mx - x) / (cardW() + cardGap()));
+                if (index >= 0 && index < 3 && mx < x + mainW()) {
+                    selectedRod = Rod.values()[index];
+                    if (button == 1) customizing = true;
+                    return true;
+                }
+            }
+
+            if (customizing) {
+                int sx = mainX();
+                int sw = mainW();
+                int sy = top() + 164;
+                if (button == 0 && mx >= sx && mx <= sx + sw) {
+                    if (selectedRod == Rod.PORTAL_LINK && my >= sy && my <= sy + 58) {
+                        portalDistance = portalDistance >= 10 ? 5 : portalDistance + 1;
+                        return true;
+                    }
+                    if (selectedRod == Rod.MOB_SPAWNER) {
+                        if (my >= sy && my <= sy + 48) mobOneIndex = (mobOneIndex + 1) % 8;
+                        else if (my >= sy + 60 && my <= sy + 108) mobTwoIndex = (mobTwoIndex + 1) % 9;
+                        else if (my >= sy + 120 && my <= sy + 168) mobThreeIndex = (mobThreeIndex + 1) % 9;
+                        else if (my >= sy + 180 && my <= sy + 228) mobTotal = mobTotal >= 30 ? 1 : mobTotal + 1;
+                        else if (my >= top() + panelHeight() - 154 && my <= top() + panelHeight() - 104) {
+                            save();
+                        } else return super.mouseClicked(event, doubleClick);
+                        return true;
+                    }
+                }
+                if (button == 0 && my >= top() + panelHeight() - 154 && my <= top() + panelHeight() - 104
+                        && mx >= mainX() + mainW() - 164) {
+                    save();
+                    return true;
+                }
+            } else if (button == 0 && my >= top() + 124 && my <= top() + 174
+                    && mx >= mainX() + mainW() - 190) {
                 customizing = true;
-                rebuildWidgets();
                 return true;
             }
         }
         return super.mouseClicked(event, doubleClick);
     }
 
-    private Component distanceText() { return Component.literal("Portal distance: " + portalDistance + " blocks"); }
-    private Component totalText() { return Component.literal("Total mobs: " + mobTotal); }
-    private Component mobText(int slot, int index) { return Component.literal("Mob " + slot + ": " + MOBS[index]); }
+    private void panel(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
+        g.fill(x, y, x + w, y + h, color);
+    }
+
+    private void text(GuiGraphicsExtractor g, String value, int x, int y, int color) {
+        g.text(font, Component.literal(value), x, y, color);
+    }
+
+    private void centered(GuiGraphicsExtractor g, String value, int x, int y, int color) {
+        g.centeredText(font, Component.literal(value), x, y, color);
+    }
+
+    private void control(GuiGraphicsExtractor g, String label, String value, int x, int y, int w) {
+        panel(g, x, y, w, 48, 0xFF202633);
+        panel(g, x, y, 3, 48, 0xFF8B78FF);
+        text(g, label.toUpperCase(), x + 18, y + 8, 0xFF929DB0);
+        text(g, value, x + 18, y + 25, 0xFFF2F4FA);
+        text(g, "›", x + w - 28, y + 17, 0xFFB7A9FF);
+    }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        int left = panelLeft();
-        int top = panelTop();
-        int pw = panelWidth();
-        int ph = panelHeight();
-        int side = sideWidth();
-        int contentX = contentLeft();
-        int contentW = contentWidth();
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        int x = left(), y = top(), w = panelWidth(), h = panelHeight();
+        panel(g, 0, 0, width, height, 0xB9000000);
+        panel(g, x, y, w, h, 0xF20D111A);
+        panel(g, x, y, w, 3, 0xFF8B78FF);
 
-        graphics.fill(left, top, left + pw, top + ph, 0xE814171E);
-        graphics.fill(left, top, left + side, top + ph, 0xF20F1218);
-        graphics.fill(left + side, top, left + side + 1, top + ph, 0xFF343947);
-        if (selected == Category.RODS) {
-            graphics.fill(contentX, top + 78, contentX + contentW, top + 154, 0xFF242A35);
-            graphics.fill(contentX, top + 102, contentX + contentW, top + ph - 60, 0xFF242A35);
-            int cardY = top + ph - 92;
-            graphics.fill(contentX, cardY - 12, contentX + contentW, cardY + 42, 0xFF191D26);
+        if (!customizing) {
+            panel(g, x, y, sidebar(), h, 0xFF111722);
+            panel(g, x + sidebar(), y + 24, 1, h - 48, 0xFF293242);
+            text(g, "REWRITE", x + 22, y + 28, 0xFFF4F5FA);
+            text(g, "SMP CONTROL", x + 22, y + 47, 0xFF8E9AAF);
+            text(g, "WORKSPACE", x + 22, y + 82, 0xFF758198);
+            String[] names = {"Home", "Items", "Rods", "Teams"};
+            for (int i = 0; i < names.length; i++) {
+                int ny = y + 104 + i * 46;
+                if (selected.ordinal() == i) {
+                    panel(g, x + 12, ny, sidebar() - 24, 36, 0xFF29243D);
+                    panel(g, x + 12, ny, 3, 36, 0xFF9A85FF);
+                }
+                text(g, names[i], x + 28, ny + 12,
+                        selected.ordinal() == i ? 0xFFFFFFFF : 0xFF9BA6B8);
+            }
         }
 
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        int cx = mainX(), cw = mainW();
+        if (selected != Category.RODS) {
+            text(g, selected.name(), cx, y + 36, 0xFFF4F5FA);
+            centered(g, "There are nothing in here.", cx + cw / 2, y + h / 2, 0xFF9BA6B8);
+            return;
+        }
 
-        graphics.text(font, Component.literal("REWRITE SMP"), left + 14, top + 16, 0xFFFFFFFF);
-        graphics.text(font, Component.literal("CATEGORIES"), left + 12, top + 39, 0xFF929BAA);
-        if (selected == Category.RODS) {
-            String heading = customizing ? rodName() + " Settings" : "Rods";
-            graphics.text(font, Component.literal(heading), contentX, top + 20, 0xFFFFFFFF);
-            graphics.text(font, Component.literal(customizing
-                    ? "Customize this rod. Your rod selection stays below."
-                    : "Select a rod. Right-click its card to customize."), contentX, top + 48, 0xFFB5BBC7);
-            graphics.text(font, Component.literal(rodName()), contentX + 12, top + 91, 0xFFFFFFFF);
-            graphics.text(font, Component.literal(rodDescription()), contentX + 12, top + 113, 0xFFB5BBC7);
-            graphics.text(font, Component.literal("SELECTED"), contentX + contentW - 62, top + 91, 0xFFB69AFF);
-            int cardY = top + ph - 92;
-            graphics.text(font, Component.literal("AVAILABLE RODS"), contentX + 8, cardY - 4, 0xFF929BAA);
+        if (customizing) {
+            // Focus mode: only the active rod's settings and the persistent rod selector remain.
+            text(g, "ROD CONFIGURATION", cx, y + 34, 0xFF9A86FF);
+            text(g, rodName(), cx, y + 66, 0xFFF5F6FB);
+            text(g, "Change the settings below.", cx, y + 91, 0xFF929DB0);
+
+            int sy = y + 164;
+            if (selectedRod == Rod.PORTAL_LINK) {
+                control(g, "PORTAL DISTANCE", portalDistance + " blocks  (5–10)", cx, sy, cw);
+            } else if (selectedRod == Rod.MOB_SPAWNER) {
+                control(g, "MOB SLOT 01", MOBS[mobOneIndex], cx, sy, cw);
+                control(g, "MOB SLOT 02", MOBS[mobTwoIndex], cx, sy + 60, cw);
+                control(g, "MOB SLOT 03", MOBS[mobThreeIndex], cx, sy + 120, cw);
+                control(g, "TOTAL SUMMONS", String.valueOf(mobTotal), cx, sy + 180, cw);
+            } else {
+                panel(g, cx, sy, cw, 48, 0xFF202633);
+                text(g, "NO CUSTOM OPTIONS YET", cx + 18, sy + 18, 0xFF929DB0);
+            }
+            int saveY = y + h - 154;
+            panel(g, cx + cw - 164, saveY, 164, 42, 0xFF806BE8);
+            centered(g, "SAVE CHANGES", cx + cw - 82, saveY + 16, 0xFFFFFFFF);
         } else {
-            graphics.text(font, Component.literal(selected.name()), contentX, top + 20, 0xFFFFFFFF);
-            graphics.centeredText(font, Component.literal("There are nothing in here."), contentX + contentW / 2, top + ph / 2, 0xFFB5BBC7);
+            text(g, "RODS", cx, y + 36, 0xFFF4F5FA);
+            text(g, "Select a rod. Right-click to customize.", cx, y + 64, 0xFF929DB0);
+            panel(g, cx, y + 100, cw, 112, 0xFF171E2A);
+            text(g, "SELECTED ROD", cx + 20, y + 119, 0xFF9A86FF);
+            text(g, rodName(), cx + 20, y + 145, 0xFFF5F6FB);
+            text(g, rodDescription(), cx + 20, y + 171, 0xFF929DB0);
+            panel(g, cx + cw - 190, y + 134, 170, 42, 0xFF806BE8);
+            centered(g, "CUSTOMIZE  →", cx + cw - 105, y + 150, 0xFFFFFFFF);
+        }
+
+        int cy = cardsY();
+        panel(g, x + 16, cy - 16, w - 32, 1, 0xFF303A4A);
+        String[] rods = {"Wind Charge", "Mob Spawner", "Portal Link"};
+        for (int i = 0; i < 3; i++) {
+            int rx = cx + i * (cardW() + cardGap());
+            boolean active = selectedRod.ordinal() == i;
+            panel(g, rx, cy, cardW(), 62, active ? 0xFF302A49 : 0xFF1B2330);
+            if (active) panel(g, rx, cy, cardW(), 2, 0xFF9A85FF);
+            text(g, "0" + (i + 1), rx + 14, cy + 13, 0xFF8D82C4);
+            text(g, rods[i], rx + 14, cy + 34, active ? 0xFFFFFFFF : 0xFFB8C1D0);
+            if (active) text(g, "SELECTED", rx + cardW() - 66, cy + 13, 0xFFB8A9FF);
         }
     }
 
