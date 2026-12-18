@@ -1,6 +1,7 @@
 package com.rewritesmp.mod.mixin;
 
 import com.rewritesmp.mod.RWItems;
+import com.rewritesmp.mod.FishingHookRodAccess;
 import net.minecraft.client.renderer.entity.FishingHookRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.projectile.FishingHook;
