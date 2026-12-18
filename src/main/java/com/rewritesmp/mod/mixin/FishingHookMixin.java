@@ -15,13 +15,18 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(FishingHook.class)
-public abstract class FishingHookMixin {
+public abstract class FishingHookMixin implements FishingHookRodAccess {
     @Unique
     private ItemStack rewritesmp$castRod = ItemStack.EMPTY;
     @Unique
     private boolean rewritesmp$abilityTriggered;
     @Unique
     private boolean rewritesmp$offhandRod;
+
+    @Override
+    public String rewritesmp$getRodType() {
+        return RWItems.getRodType(rewritesmp$castRod);
+    }
 
     @Inject(method = "<init>(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;II)V", at = @At("TAIL"))
     private void rewritesmp$captureRod(Player owner, Level level, int luck, int lure, CallbackInfo ci) {
