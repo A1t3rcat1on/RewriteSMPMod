@@ -89,6 +89,23 @@ public final class RodConfigScreen extends Screen {
             }
         }
 
+        if (selected == Category.ITEMS && button == 0) {
+            int sx = left() + 174 + 28;
+            int sw = panelWidth() - 174 - 56;
+            int rowY = top() + 132;
+            for (int i = 0; i < 3; i++) {
+                int iy = rowY + i * 92;
+                if (mx >= sx + sw - 154 && mx <= sx + sw - 16 && my >= iy + 24 && my <= iy + 68) {
+                    Minecraft mc = Minecraft.getInstance();
+                    if (mc.player != null && mc.player.connection != null) {
+                        String[] ids = {"wind_charge_rod", "mob_spawner_rod", "portal_link_rod"};
+                        mc.player.connection.sendCommand("give @s rewritesmpmod:" + ids[i]);
+                    }
+                    return true;
+                }
+            }
+        }
+
         if (selected == Category.RODS) {
             int y = cardsY();
             int x = mainX();
@@ -181,6 +198,27 @@ public final class RodConfigScreen extends Screen {
         }
 
         int cx = mainX(), cw = mainW();
+        if (selected == Category.ITEMS) {
+            text(g, "ITEM CATALOG", cx, y + 36, 0xFFF4F5FA);
+            text(g, "Custom RewriteSMP items. Use Get to receive an item.", cx, y + 64, 0xFF929DB0);
+            String[] itemNames = {"Wind Charge Rod", "Mob Spawner Rod", "Portal Link Rod"};
+            String[] descriptions = {
+                    "A wind-powered knockback effect.",
+                    "Summon mobs using your saved settings.",
+                    "Link a player and create a portal."
+            };
+            for (int i = 0; i < 3; i++) {
+                int iy = y + 132 + i * 92;
+                panel(g, cx, iy, cw, 76, 0xFF1B2330);
+                panel(g, cx, iy, 3, 76, 0xFF8B78FF);
+                text(g, itemNames[i], cx + 20, iy + 17, 0xFFF2F4FA);
+                text(g, descriptions[i], cx + 20, iy + 43, 0xFF929DB0);
+                panel(g, cx + cw - 154, iy + 24, 138, 44, 0xFF806BE8);
+                centered(g, "GET ITEM", cx + cw - 85, iy + 40, 0xFFFFFFFF);
+            }
+            text(g, "Requires permission to use the /give command.", cx, y + h - 44, 0xFF778398);
+            return;
+        }
         if (selected != Category.RODS) {
             text(g, selected.name(), cx, y + 36, 0xFFF4F5FA);
             centered(g, "There are nothing in here.", cx + cw / 2, y + h / 2, 0xFF9BA6B8);
