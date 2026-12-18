@@ -61,6 +61,7 @@ public abstract class FishingHookMixin implements FishingHookRodAccess {
 
     @Inject(method = "onHitBlock", at = @At("HEAD"))
     private void rewritesmp$blockHit(BlockHitResult hit, CallbackInfo ci) {
+        if (!(((FishingHook) (Object) this).level() instanceof net.minecraft.server.level.ServerLevel)) return;
         if (rewritesmp$abilityTriggered || rewritesmp$castRod.isEmpty()) return;
         rewritesmp$abilityTriggered = true;
         if (RodGameplay.onBlockHit((FishingHook) (Object) this, rewritesmp$castRod, hit)) {
@@ -70,6 +71,7 @@ public abstract class FishingHookMixin implements FishingHookRodAccess {
 
     @Inject(method = "onHitEntity", at = @At("HEAD"))
     private void rewritesmp$entityHit(EntityHitResult hit, CallbackInfo ci) {
+        if (!(((FishingHook) (Object) this).level() instanceof net.minecraft.server.level.ServerLevel)) return;
         if (rewritesmp$abilityTriggered || rewritesmp$castRod.isEmpty()) return;
         rewritesmp$abilityTriggered = true;
         if (RodGameplay.onEntityHit((FishingHook) (Object) this, rewritesmp$castRod, hit)) {
