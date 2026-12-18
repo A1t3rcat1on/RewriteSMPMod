@@ -38,9 +38,7 @@ public abstract class FishingHookMixin {
 
     @Unique
     private boolean isTaggedCustomRod(ItemStack stack) {
-        return (stack.is(RWItems.WIND_CHARGE_ROD) && RWItems.hasRodData(stack, "wind_charge"))
-                || (stack.is(RWItems.MOB_SPAWNER_ROD) && RWItems.hasRodData(stack, "mob_spawner"))
-                || (stack.is(RWItems.PORTAL_LINK_ROD) && RWItems.hasRodData(stack, "portal_link"));
+        return RWItems.getRodType(stack) != null;
     }
 
     @Unique
@@ -48,9 +46,9 @@ public abstract class FishingHookMixin {
         Player owner = ((FishingHook) (Object) this).getPlayerOwner();
         if (owner == null || owner.getAbilities().instabuild) return;
         ItemStack held = rewritesmp$offhandRod ? owner.getOffhandItem() : owner.getMainHandItem();
-        if (!held.isEmpty() && held.is(rewritesmp$castRod.getItem())
-                && RWItems.hasRodData(held, rewritesmp$castRod.getItem() == RWItems.WIND_CHARGE_ROD ? "wind_charge"
-                : rewritesmp$castRod.getItem() == RWItems.MOB_SPAWNER_ROD ? "mob_spawner" : "portal_link")) {
+        if (!held.isEmpty() && held.is(net.minecraft.world.item.Items.FISHING_ROD)
+                && RWItems.getRodType(held) != null
+                && RWItems.getRodType(held).equals(RWItems.getRodType(rewritesmp$castRod))) {
             held.shrink(1);
         }
     }
