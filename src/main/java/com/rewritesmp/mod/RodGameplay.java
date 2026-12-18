@@ -38,12 +38,12 @@ public final class RodGameplay {
         if (owner == null) return;
 
         Vec3 target = hit.getLocation();
-        if (rod.is(RWItems.WIND_CHARGE_ROD)) {
+        if (RWItems.hasRodData(rod, "wind_charge") && rod.is(RWItems.WIND_CHARGE_ROD)) {
             triggerWindBurst(level, target, owner);
-        } else if (rod.is(RWItems.MOB_SPAWNER_ROD)) {
-            if (spawnConfiguredMobs(level, target)) rod.shrink(1);
-        } else if (rod.is(RWItems.PORTAL_LINK_ROD)) {
-            if (createLinkedPortal(level, owner)) rod.shrink(1);
+        } else if (RWItems.hasRodData(rod, "mob_spawner") && rod.is(RWItems.MOB_SPAWNER_ROD)) {
+            spawnConfiguredMobs(level, target);
+        } else if (RWItems.hasRodData(rod, "portal_link") && rod.is(RWItems.PORTAL_LINK_ROD)) {
+            createLinkedPortal(level, owner);
         }
     }
 
@@ -56,17 +56,17 @@ public final class RodGameplay {
         Vec3 target = hit.getLocation();
         Entity struck = hit.getEntity();
 
-        if (rod.is(RWItems.WIND_CHARGE_ROD)) {
+        if (RWItems.hasRodData(rod, "wind_charge") && rod.is(RWItems.WIND_CHARGE_ROD)) {
             triggerWindBurst(level, target, owner);
-        } else if (rod.is(RWItems.MOB_SPAWNER_ROD)) {
-            if (spawnConfiguredMobs(level, target)) rod.shrink(1);
-        } else if (rod.is(RWItems.PORTAL_LINK_ROD)) {
+        } else if (RWItems.hasRodData(rod, "mob_spawner") && rod.is(RWItems.MOB_SPAWNER_ROD)) {
+            spawnConfiguredMobs(level, target);
+        } else if (RWItems.hasRodData(rod, "portal_link") && rod.is(RWItems.PORTAL_LINK_ROD)) {
             UUID linkedId = PORTAL_LINKS.get(owner.getUUID());
             if (linkedId == null && struck instanceof Player linked && linked != owner) {
                 PORTAL_LINKS.put(owner.getUUID(), linked.getUUID());
                 owner.sendSystemMessage(net.minecraft.network.chat.Component.literal("Portal link set to " + linked.getName().getString() + ". Cast again to create the portal."));
-            } else if (linkedId != null && createLinkedPortal(level, owner)) {
-                rod.shrink(1);
+            } else if (linkedId != null) {
+                createLinkedPortal(level, owner);
             }
         }
     }
