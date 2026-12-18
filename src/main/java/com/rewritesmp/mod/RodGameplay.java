@@ -38,12 +38,12 @@ public final class RodGameplay {
         if (owner == null) return false;
 
         Vec3 target = hit.getLocation();
-        if (RWItems.hasRodData(rod, "wind_charge") && rod.is(RWItems.WIND_CHARGE_ROD)) {
+        if (RWItems.WIND_CHARGE.equals(RWItems.getRodType(rod))) {
             triggerWindBurst(level, target, owner);
             return true;
-        } else if (RWItems.hasRodData(rod, "mob_spawner") && rod.is(RWItems.MOB_SPAWNER_ROD)) {
+        } else if (RWItems.MOB_SPAWNER.equals(RWItems.getRodType(rod))) {
             return spawnConfiguredMobs(level, target);
-        } else if (RWItems.hasRodData(rod, "portal_link") && rod.is(RWItems.PORTAL_LINK_ROD)) {
+        } else if (RWItems.PORTAL_LINK.equals(RWItems.getRodType(rod))) {
             return createLinkedPortal(level, owner);
         }
         return false;
@@ -58,12 +58,12 @@ public final class RodGameplay {
         Vec3 target = hit.getLocation();
         Entity struck = hit.getEntity();
 
-        if (RWItems.hasRodData(rod, "wind_charge") && rod.is(RWItems.WIND_CHARGE_ROD)) {
+        if (RWItems.WIND_CHARGE.equals(RWItems.getRodType(rod))) {
             triggerWindBurst(level, target, owner);
             return true;
-        } else if (RWItems.hasRodData(rod, "mob_spawner") && rod.is(RWItems.MOB_SPAWNER_ROD)) {
+        } else if (RWItems.MOB_SPAWNER.equals(RWItems.getRodType(rod))) {
             return spawnConfiguredMobs(level, target);
-        } else if (RWItems.hasRodData(rod, "portal_link") && rod.is(RWItems.PORTAL_LINK_ROD)) {
+        } else if (RWItems.PORTAL_LINK.equals(RWItems.getRodType(rod))) {
             UUID linkedId = PORTAL_LINKS.get(owner.getUUID());
             if (linkedId == null && struck instanceof Player linked && linked != owner) {
                 PORTAL_LINKS.put(owner.getUUID(), linked.getUUID());
