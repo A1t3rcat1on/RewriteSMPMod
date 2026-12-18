@@ -16,8 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -31,66 +30,59 @@ public final class RodGameplay {
 
     private RodGameplay() {}
 
-    public static boolean onBlockHit(net.minecraft.world.entity.projectile.FishingHook hook,
-                                  ItemStack rod, BlockHitResult hit) {
+    /**
+     * Special rods activate when the player reels in, not on projectile collision.
+     * This works when the bobber lands in water, where vanilla never calls onHitBlock.
+     */
+    public static boolean onRetrieve(FishingHook hook, ItemStack rod) {
         if (rod == null || rod.isEmpty() || !(hook.level() instanceof ServerLevel level)) return false;
         Player owner = hook.getPlayerOwner();
         if (owner == null) return false;
 
-        Vec3 target = hit.getLocation();
-        if (RWItems.WIND_CHARGE.equals(RWItems.getRodType(rod))) {
+        Vec3 target = hook.position();
+        String rodType = RWItems.getRodType(rod);
+        if (RWItems.WIND_CHARGE.equals(rodType)) {
             triggerWindBurst(level, target, owner);
             return true;
-        } else if (RWItems.MOB_SPAWNER.equals(RWItems.getRodType(rod))) {
+        }
+        if (RWItems.MOB_SPAWNER.equals(rodType)) {
             return spawnConfiguredMobs(level, target);
-        } else if (RWItems.PORTAL_LINK.equals(RWItems.getRodType(rod))) {
+        }
+        if (RWItems.PORTAL_LINK.equals(rodType)) {
             return createLinkedPortal(level, owner);
         }
         return false;
     }
 
-    public static boolean onEntityHit(net.minecraft.world.entity.projectile.FishingHook hook,
-                                   ItemStack rod, EntityHitResult hit) {
-        if (rod == null || rod.isEmpty() || !(hook.level() instanceof ServerLevel level)) return false;
+    /** The first Portal Link cast stores the player hit; it does not consume the rod. */
+    public static boolean tryLinkPlayer(FishingHook hook, ItemStack rod, Entity struck) {
+        if (!RWItems.PORTAL_LINK.equals(RWItems.getRodType(rod))) return false;
+        if (!(hook.level() instanceof ServerLevel)) return false;
         Player owner = hook.getPlayerOwner();
-        if (owner == null) return false;
-
-        Vec3 target = hit.getLocation();
-        Entity struck = hit.getEntity();
-
-        if (RWItems.WIND_CHARGE.equals(RWItems.getRodType(rod))) {
-            triggerWindBurst(level, target, owner);
-            return true;
-        } else if (RWItems.MOB_SPAWNER.equals(RWItems.getRodType(rod))) {
-            return spawnConfiguredMobs(level, target);
-        } else if (RWItems.PORTAL_LINK.equals(RWItems.getRodType(rod))) {
-            UUID linkedId = PORTAL_LINKS.get(owner.getUUID());
-            if (linkedId == null && struck instanceof Player linked && linked != owner) {
-                PORTAL_LINKS.put(owner.getUUID(), linked.getUUID());
-                owner.sendSystemMessage(net.minecraft.network.chat.Component.literal("Portal link set to " + linked.getName().getString() + ". Cast again to create the portal."));
-                return false;
-            } else if (linkedId != null) {
-                return createLinkedPortal(level, owner);
-            }
-        }
-        return false;
+        if (owner == null || !(struck instanceof Player linked) || linked == owner) return false;
+        UUID previous = PORTAL_LINKS.putIfAbsent(owner.getUUID(), linked.getUUID());
+        if (previous != null) return false;
+        owner.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "Portal link set to " + linked.getName().getString() + ". Reel in, then cast again to create the portal."));
+        return true;
     }
 
     private static void triggerWindBurst(ServerLevel level, Vec3 target, Player owner) {
-        for (int i = 0; i < 100; i++) {
-            EntityType<?> chickenType = BuiltInRegistries.ENTITY_TYPE
-                    .get(Identifier.fromNamespaceAndPath("minecraft", "chicken"))
-                    .map(reference -> reference.value()).orElse(null);
-            if (chickenType == null) return;
-            Entity chicken = chickenType.create(level, EntitySpawnReason.TRIGGERED);
-            if (chicken == null) continue;
-            double angle = i * 2.399963229728653;
-            double radius = 1.0 + (i % 7) / 7.0;
-            chicken.setPos(target.x + Math.cos(angle) * radius,
-                    target.y + 1.0 + (i % 3) * 0.5,
-                    target.z + Math.sin(angle) * radius);
-            if (chicken instanceof Mob mob) mob.addEffect(new MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 1));
-            level.addFreshEntity(chicken);
+        EntityType<?> chickenType = BuiltInRegistries.ENTITY_TYPE
+                .get(Identifier.fromNamespaceAndPath("minecraft", "chicken"))
+                .map(reference -> reference.value()).orElse(null);
+        if (chickenType != null) {
+            for (int i = 0; i < 100; i++) {
+                Entity chicken = chickenType.create(level, EntitySpawnReason.TRIGGERED);
+                if (chicken == null) continue;
+                double angle = i * 2.399963229728653;
+                double radius = 1.0 + (i % 7) / 7.0;
+                chicken.setPos(target.x + Math.cos(angle) * radius,
+                        target.y + 1.0 + (i % 3) * 0.5,
+                        target.z + Math.sin(angle) * radius);
+                if (chicken instanceof Mob mob) mob.addEffect(new MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 1));
+                level.addFreshEntity(chicken);
+            }
         }
 
         for (Player player : level.players()) {
@@ -186,7 +178,7 @@ public final class RodGameplay {
             }
         }
 
-        owner.setPos(center.getX() + 0.5, center.getY() - 0.5, center.getZ() + 0.5);
+        owner.teleportTo(center.getX() + 0.5, center.getY() - 0.5, center.getZ() + 0.5);
         owner.setDeltaMovement(Vec3.ZERO);
         PORTAL_LINKS.remove(owner.getUUID());
         return true;
