@@ -116,7 +116,7 @@ public final class RodConfigScreen extends Screen {
                     if (mc.player != null && mc.player.connection != null) {
                         String[] rodTypes = {"wind_charge", "mob_spawner", "portal_link"};
                         String[] rodNames = {"Wind Charge Rod", "Mob Spawner Rod", "Portal Link Rod"};
-                        mc.player.connection.sendCommand("give @s minecraft:fishing_rod[custom_data={rewritesmp_rod:\"" + rodTypes[selectedIndex] + "\"},custom_name='{\\\"text\\\":\\\"" + rodNames[selectedIndex] + "\\",\\\"italic\\\":false}']");
+                        mc.player.connection.sendCommand("give @s minecraft:fishing_rod[custom_data={rewritesmp_rod:\""+ rodTypes[selectedIndex] +"\"},custom_name='{\"text\":\""+ rodNames[selectedIndex] +"\",\"italic\":false}']");
                     }
                     return true;
                 }
