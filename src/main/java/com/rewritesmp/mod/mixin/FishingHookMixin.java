@@ -1,6 +1,7 @@
 package com.rewritesmp.mod.mixin;
 
 import com.rewritesmp.mod.RWItems;
+import com.rewritesmp.mod.FishingHookRodAccess;
 import com.rewritesmp.mod.RodGameplay;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
