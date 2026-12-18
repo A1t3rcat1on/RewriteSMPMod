@@ -13,6 +13,7 @@ public final class RodConfigScreen extends Screen {
     private Category selected = Category.HOME;
     private Rod selectedRod = Rod.WIND_CHARGE;
     private boolean customizing;
+    private boolean rodSelected;
     private int portalDistance = RodConfig.portalDistance;
     private int mobTotal = RodConfig.mobTotal;
     private int mobOneIndex, mobTwoIndex, mobThreeIndex;
@@ -55,7 +56,8 @@ public final class RodConfigScreen extends Screen {
     private int sidebar() { return customizing ? 0 : 174; }
     private int mainX() { return left() + sidebar() + 28; }
     private int mainW() { return panelWidth() - sidebar() - 56; }
-    private int cardsY() { return top() + panelHeight() - 94; }
+    private int cardsY() { return top() + panelHeight() - 132; }
+    private int popupY() { return cardsY() + 66; }
     private int cardGap() { return 12; }
     private int cardW() { return (mainW() - cardGap() * 2) / 3; }
 
@@ -90,31 +92,35 @@ public final class RodConfigScreen extends Screen {
             }
         }
 
-        if (selected == Category.ITEMS && button == 0) {
-            int sx = left() + 174 + 28;
-            int sw = panelWidth() - 174 - 56;
-            int rowY = top() + 132;
-            for (int i = 0; i < 3; i++) {
-                int iy = rowY + i * 92;
-                if (mx >= sx + sw - 154 && mx <= sx + sw - 16 && my >= iy + 24 && my <= iy + 68) {
-                    Minecraft mc = Minecraft.getInstance();
-                    if (mc.player != null && mc.player.connection != null) {
-                        String[] ids = {"wind_charge_rod", "mob_spawner_rod", "portal_link_rod"};
-                        mc.player.connection.sendCommand("give @s rewritesmpmod:" + ids[i]);
-                    }
-                    return true;
-                }
-            }
-        }
+        // Items is reserved for a future catalog; rods are received from the Rods page.
 
         if (selected == Category.RODS) {
             int y = cardsY();
             int x = mainX();
             if (my >= y && my <= y + 62) {
                 int index = (int) ((mx - x) / (cardW() + cardGap()));
-                if (index >= 0 && index < 3 && mx < x + mainW()) {
+                if (mx >= x && index >= 0 && index < 3 && mx < x + mainW()) {
                     selectedRod = Rod.values()[index];
+                    rodSelected = true;
                     if (button == 1) customizing = true;
+                    return true;
+                }
+            }
+
+            if (rodSelected && button == 0 && my >= popupY() && my <= popupY() + 44) {
+                int selectedIndex = selectedRod.ordinal();
+                int rx = mainX() + selectedIndex * (cardW() + cardGap());
+                int half = cardW() / 2;
+                if (mx >= rx && mx <= rx + half) {
+                    Minecraft mc = Minecraft.getInstance();
+                    if (mc.player != null && mc.player.connection != null) {
+                        String[] ids = {"wind_charge_rod", "mob_spawner_rod", "portal_link_rod"};
+                        mc.player.connection.sendCommand("give @s rewritesmpmod:" + ids[selectedIndex]);
+                    }
+                    return true;
+                }
+                if (mx > rx + half && mx <= rx + cardW()) {
+                    customizing = true;
                     return true;
                 }
             }
@@ -200,26 +206,11 @@ public final class RodConfigScreen extends Screen {
 
         int cx = mainX(), cw = mainW();
         if (selected == Category.ITEMS) {
-            text(g, "ITEM CATALOG", cx, y + 36, 0xFFF4F5FA);
-            text(g, "Custom RewriteSMP items. Use Get to receive an item.", cx, y + 64, 0xFF929DB0);
-            String[] itemNames = {"Wind Charge Rod", "Mob Spawner Rod", "Portal Link Rod"};
-            String[] descriptions = {
-                    "A wind-powered knockback effect.",
-                    "Summon mobs using your saved settings.",
-                    "Link a player and create a portal."
-            };
-            for (int i = 0; i < 3; i++) {
-                int iy = y + 132 + i * 92;
-                panel(g, cx, iy, cw, 76, 0xFF1B2330);
-                panel(g, cx, iy, 3, 76, 0xFF8B78FF);
-                text(g, itemNames[i], cx + 20, iy + 17, 0xFFF2F4FA);
-                text(g, descriptions[i], cx + 20, iy + 43, 0xFF929DB0);
-                panel(g, cx + cw - 154, iy + 24, 138, 44, 0xFF806BE8);
-                centered(g, "GET ITEM", cx + cw - 85, iy + 40, 0xFFFFFFFF);
-            }
-            text(g, "Requires permission to use the /give command.", cx, y + h - 44, 0xFF778398);
+            text(g, "ITEMS", cx, y + 36, 0xFFF4F5FA);
+            centered(g, "There are nothing in here.", cx + cw / 2, y + h / 2, 0xFF9BA6B8);
             return;
         }
+
         if (selected != Category.RODS) {
             text(g, selected.name(), cx, y + 36, 0xFFF4F5FA);
             centered(g, "There are nothing in here.", cx + cw / 2, y + h / 2, 0xFF9BA6B8);
@@ -249,13 +240,13 @@ public final class RodConfigScreen extends Screen {
             centered(g, "SAVE CHANGES", cx + cw - 82, saveY + 16, 0xFFFFFFFF);
         } else {
             text(g, "RODS", cx, y + 36, 0xFFF4F5FA);
-            text(g, "Select a rod. Right-click to customize.", cx, y + 64, 0xFF929DB0);
-            panel(g, cx, y + 100, cw, 112, 0xFF171E2A);
-            text(g, "SELECTED ROD", cx + 20, y + 119, 0xFF9A86FF);
-            text(g, rodName(), cx + 20, y + 145, 0xFFF5F6FB);
-            text(g, rodDescription(), cx + 20, y + 171, 0xFF929DB0);
-            panel(g, cx + cw - 190, y + 134, 170, 42, 0xFF806BE8);
-            centered(g, "CUSTOMIZE  →", cx + cw - 105, y + 150, 0xFFFFFFFF);
+            text(g, "Select a rod below. Right-click to customize.", cx, y + 64, 0xFF929DB0);
+            if (rodSelected) {
+                panel(g, cx, y + 100, cw, 112, 0xFF171E2A);
+                text(g, "SELECTED ROD", cx + 20, y + 119, 0xFF9A86FF);
+                text(g, rodName(), cx + 20, y + 145, 0xFFF5F6FB);
+                text(g, rodDescription(), cx + 20, y + 171, 0xFF929DB0);
+            }
         }
 
         int cy = cardsY();
@@ -268,7 +259,15 @@ public final class RodConfigScreen extends Screen {
             if (active) panel(g, rx, cy, cardW(), 2, 0xFF9A85FF);
             text(g, "0" + (i + 1), rx + 14, cy + 13, 0xFF8D82C4);
             text(g, rods[i], rx + 14, cy + 34, active ? 0xFFFFFFFF : 0xFFB8C1D0);
-            if (active) text(g, "SELECTED", rx + cardW() - 66, cy + 13, 0xFFB8A9FF);
+            if (active && rodSelected) text(g, "SELECTED", rx + cardW() - 66, cy + 13, 0xFFB8A9FF);
+            if (active && rodSelected) {
+                int py = popupY();
+                panel(g, rx, py, cardW(), 44, 0xFF252D3B);
+                panel(g, rx + 2, py + 2, cardW() / 2 - 3, 40, 0xFF806BE8);
+                panel(g, rx + cardW() / 2 + 1, py + 2, cardW() / 2 - 3, 40, 0xFF394354);
+                centered(g, "RECEIVE", rx + cardW() / 4, py + 17, 0xFFFFFFFF);
+                centered(g, "CUSTOMIZE", rx + cardW() * 3 / 4, py + 17, 0xFFFFFFFF);
+            }
         }
     }
 
