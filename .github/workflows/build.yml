@@ -2,7 +2,7 @@ name: Build RewriteSMPMod
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, feature/three-rods-gui ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
