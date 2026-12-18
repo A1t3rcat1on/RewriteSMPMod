@@ -2,6 +2,7 @@ package com.rewritesmp.mod;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -142,7 +143,10 @@ public final class RodConfigScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (button == 1 && selected == Category.RODS) {
             int left = contentLeft();
             int top = panelTop() + panelHeight() - 92;
@@ -152,13 +156,13 @@ public final class RodConfigScreen extends Screen {
                 if (mouseX >= left && mouseX < left + cardW) selectedRod = Rod.WIND_CHARGE;
                 else if (mouseX >= left + cardW + gap && mouseX < left + cardW * 2 + gap) selectedRod = Rod.MOB_SPAWNER;
                 else if (mouseX >= left + (cardW + gap) * 2 && mouseX <= left + contentWidth()) selectedRod = Rod.PORTAL_LINK;
-                else return super.mouseClicked(mouseX, mouseY, button);
+                else return super.mouseClicked(event, doubleClick);
                 customizing = true;
                 rebuildWidgets();
                 return true;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     private Component distanceText() { return Component.literal("Portal distance: " + portalDistance + " blocks"); }
