@@ -178,7 +178,7 @@ public final class RodGameplay {
             }
         }
 
-        owner.teleportTo(center.getX() + 0.5, center.getY() - 0.5, center.getZ() + 0.5);
+        owner.setPos(center.getX() + 0.5, center.getY() - 0.5, center.getZ() + 0.5);
         owner.setDeltaMovement(Vec3.ZERO);
         PORTAL_LINKS.remove(owner.getUUID());
         return true;
