@@ -2,8 +2,8 @@ package com.rewritesmp.mod.mixin;
 
 import com.rewritesmp.mod.RWItems;
 import com.rewritesmp.mod.FishingHookRodAccess;
+import com.rewritesmp.mod.RewriteSMPMod;
 import com.rewritesmp.mod.RodGameplay;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -18,14 +18,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(FishingHook.class)
 public abstract class FishingHookMixin implements FishingHookRodAccess {
-    @Unique
-    private ItemStack rewritesmp$castRod = ItemStack.EMPTY;
-    @Unique
-    private boolean rewritesmp$abilityTriggered;
-    @Unique
-    private boolean rewritesmp$offhandRod;
-    @Unique
-    private boolean rewritesmp$linkSetThisCast;
+    @Unique private ItemStack rewritesmp$castRod = ItemStack.EMPTY;
+    @Unique private boolean rewritesmp$abilityTriggered;
+    @Unique private boolean rewritesmp$offhandRod;
+    @Unique private boolean rewritesmp$linkSetThisCast;
 
     @Override
     public String rewritesmp$getRodType() {
@@ -43,6 +39,8 @@ public abstract class FishingHookMixin implements FishingHookRodAccess {
             rewritesmp$castRod = off.copy();
             rewritesmp$offhandRod = true;
         }
+        RewriteSMPMod.LOGGER.info("[RewriteSMPMod] Fishing hook created; capturedRod={}, hand={}",
+                RWItems.getRodType(rewritesmp$castRod), rewritesmp$offhandRod ? "offhand" : "mainhand");
     }
 
     @Unique
@@ -55,14 +53,15 @@ public abstract class FishingHookMixin implements FishingHookRodAccess {
         Player owner = ((FishingHook) (Object) this).getPlayerOwner();
         if (owner == null || owner.getAbilities().instabuild) return;
         ItemStack held = rewritesmp$offhandRod ? owner.getOffhandItem() : owner.getMainHandItem();
-        if (!held.isEmpty() && held.is(net.minecraft.world.item.Items.FISHING_ROD)
-                && RWItems.getRodType(held) != null
-                && RWItems.getRodType(held).equals(RWItems.getRodType(rewritesmp$castRod))) {
+        String expected = RWItems.getRodType(rewritesmp$castRod);
+        if (!held.isEmpty() && expected != null && expected.equals(RWItems.getRodType(held))) {
             held.shrink(1);
+            RewriteSMPMod.LOGGER.info("[RewriteSMPMod] Consumed single-use {} rod.", expected);
+        } else {
+            RewriteSMPMod.LOGGER.warn("[RewriteSMPMod] Ability succeeded but matching {} rod was not in its captured hand; not consuming another item.", expected);
         }
     }
 
-    // Portal Link only records a player hit on the first cast.
     @Inject(method = "onHitEntity", at = @At("HEAD"))
     private void rewritesmp$entityHit(EntityHitResult hit, CallbackInfo ci) {
         FishingHook hook = (FishingHook) (Object) this;
@@ -71,18 +70,36 @@ public abstract class FishingHookMixin implements FishingHookRodAccess {
         if (RodGameplay.tryLinkPlayer(hook, rewritesmp$castRod, hit.getEntity())) {
             rewritesmp$linkSetThisCast = true;
             rewritesmp$abilityTriggered = true;
+            RewriteSMPMod.LOGGER.info("[RewriteSMPMod] Portal Link first cast recorded a player hit.");
         }
     }
 
-    // Trigger on reel-in so the ability works even when the bobber is floating in water.
     @Inject(method = "retrieve(Lnet/minecraft/world/item/ItemStack;)I", at = @At("HEAD"))
     private void rewritesmp$retrieve(ItemStack rod, CallbackInfoReturnable<Integer> cir) {
         FishingHook hook = (FishingHook) (Object) this;
         if (!(hook.level() instanceof net.minecraft.server.level.ServerLevel)) return;
-        if (rewritesmp$abilityTriggered || rewritesmp$castRod.isEmpty()) return;
-        if (rewritesmp$linkSetThisCast) return;
 
-        if (RodGameplay.onRetrieve(hook, rewritesmp$castRod)) {
+        String argumentType = RWItems.getRodType(rod);
+        if (rewritesmp$castRod.isEmpty() && argumentType != null) {
+            rewritesmp$castRod = rod.copy();
+            Player owner = hook.getPlayerOwner();
+            if (owner != null) {
+                String mainType = RWItems.getRodType(owner.getMainHandItem());
+                String offType = RWItems.getRodType(owner.getOffhandItem());
+                rewritesmp$offhandRod = argumentType.equals(offType) && !argumentType.equals(mainType);
+            }
+            RewriteSMPMod.LOGGER.info("[RewriteSMPMod] Recovered custom rod from retrieve argument: {}", argumentType);
+        }
+
+        RewriteSMPMod.LOGGER.info("[RewriteSMPMod] Fishing rod retrieve; argumentType={}, capturedType={}, triggered={}",
+                argumentType, RWItems.getRodType(rewritesmp$castRod), rewritesmp$abilityTriggered);
+
+        if (rewritesmp$abilityTriggered || rewritesmp$castRod.isEmpty() || rewritesmp$linkSetThisCast) return;
+
+        boolean success = RodGameplay.onRetrieve(hook, rewritesmp$castRod);
+        RewriteSMPMod.LOGGER.info("[RewriteSMPMod] Rod ability result: type={}, success={}",
+                RWItems.getRodType(rewritesmp$castRod), success);
+        if (success) {
             rewritesmp$abilityTriggered = true;
             rewritesmp$consumeRod();
         }
