@@ -8,6 +8,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.NetherPortalBlock;
@@ -68,32 +71,23 @@ public final class RodGameplay {
         EntityType<?> chickenType = BuiltInRegistries.ENTITY_TYPE
                 .get(Identifier.fromNamespaceAndPath("minecraft", "chicken"))
                 .map(reference -> reference.value()).orElse(null);
-        if (chickenType != null) {
-            for (int i = 0; i < 100; i++) {
-                Entity chicken = chickenType.create(level, EntitySpawnReason.TRIGGERED);
-                if (chicken == null) continue;
-                double angle = i * 2.399963229728653;
-                double radius = 1.0 + (i % 7) / 7.0;
-                chicken.setPos(target.x + Math.cos(angle) * radius,
-                        target.y + 1.0 + (i % 3) * 0.5,
-                        target.z + Math.sin(angle) * radius);
-                level.addFreshEntity(chicken);
-            }
-        }
+        if (chickenType == null) return;
 
-        for (Player player : level.players()) {
-            double dx = player.getX() - target.x;
-            double dz = player.getZ() - target.z;
-            double distance = Math.sqrt(dx * dx + dz * dz);
-            if (distance > 12.0) continue;
-            if (distance < 0.01) {
-                dx = owner.getLookAngle().x;
-                dz = owner.getLookAngle().z;
-                distance = Math.max(0.01, Math.sqrt(dx * dx + dz * dz));
-            }
-            double strength = 3.0 + (12.0 - Math.min(distance, 12.0)) * 0.35;
-            player.setDeltaMovement(dx / distance * strength, 4.5 + strength * 0.35, dz / distance * strength);
-            player.hurtMarked = true;
+        for (int i = 0; i < 100; i++) {
+            Entity entity = chickenType.create(level, EntitySpawnReason.TRIGGERED);
+            if (!(entity instanceof LivingEntity chicken)) continue;
+
+            double angle = i * 2.399963229728653;
+            double radius = 1.0 + (i % 7) / 7.0;
+            chicken.setPos(target.x + Math.cos(angle) * radius,
+                    target.y + 1.0 + (i % 3) * 0.5,
+                    target.z + Math.sin(angle) * radius);
+
+            if (!level.addFreshEntity(chicken)) continue;
+
+            // Apply Wind Charged first so its removal callback runs when Instant Damage kills it.
+            chicken.addEffect(new MobEffectInstance(MobEffects.WIND_CHARGED, 200, 0), owner);
+            chicken.addEffect(new MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 0), owner);
         }
     }
 
