@@ -4,11 +4,19 @@
   "version": "${version}",
   "name": "RewriteSMPMod",
   "description": "Custom gameplay items and systems for Rewrite SMP.",
-  "authors": ["A1t3rcat1on"],
+  "authors": [
+    "A1t3rcat1on"
+  ],
   "environment": "*",
+  "mixins": [
+    "rewritesmpmod.mixins.json"
+  ],
   "entrypoints": {
     "main": [
       "com.rewritesmp.mod.RewriteSMPMod"
+    ],
+    "client": [
+      "com.rewritesmp.mod.RewriteSMPClient"
     ]
   },
   "depends": {
