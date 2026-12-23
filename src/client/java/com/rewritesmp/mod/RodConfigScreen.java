@@ -92,7 +92,15 @@ public final class RodConfigScreen extends Screen {
             }
         }
 
-        // Items is reserved for a future catalog; rods are received from the Rods page.
+        if (selected == Category.ITEMS && button == 0
+                && mx >= mainX() + mainW() - 164 && mx <= mainX() + mainW()
+                && my >= top() + panelHeight() - 110 && my <= top() + panelHeight() - 68) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null && mc.player.connection != null) {
+                mc.player.connection.sendCommand(SpecialItems.riftsEyeGiveCommand());
+            }
+            return true;
+        }
 
         if (selected == Category.RODS) {
             int y = cardsY();
@@ -208,7 +216,16 @@ public final class RodConfigScreen extends Screen {
         int cx = mainX(), cw = mainW();
         if (selected == Category.ITEMS) {
             text(g, "ITEMS", cx, y + 36, 0xFFF4F5FA);
-            centered(g, "There are nothing in here.", cx + cw / 2, y + h / 2, 0xFF9BA6B8);
+            text(g, "Custom Rewrite SMP items.", cx, y + 64, 0xFF929DB0);
+            panel(g, cx, y + 100, cw, 144, 0xFF171E2A);
+            panel(g, cx, y + 100, 3, 144, 0xFF9A85FF);
+            text(g, "RIFTS EYE", cx + 20, y + 120, 0xFFF5F6FB);
+            text(g, "Reveals nearby players for 10 seconds.", cx + 20, y + 151, 0xFFB8C1D0);
+            text(g, "50 block range  •  20 second cooldown", cx + 20, y + 174, 0xFF929DB0);
+            text(g, "Eye of Ender appearance  •  Enchanted glint", cx + 20, y + 197, 0xFF929DB0);
+            int receiveY = y + h - 110;
+            panel(g, cx + cw - 164, receiveY, 164, 42, 0xFF806BE8);
+            centered(g, "RECEIVE", cx + cw - 82, receiveY + 16, 0xFFFFFFFF);
             return;
         }
 
