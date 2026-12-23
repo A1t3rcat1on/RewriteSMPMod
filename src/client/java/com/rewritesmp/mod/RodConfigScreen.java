@@ -49,8 +49,8 @@ public final class RodConfigScreen extends Screen {
         };
     }
 
-    private int panelWidth() { return Math.min(900, width - 32); }
-    private int panelHeight() { return Math.min(620, height - 32); }
+    private int panelWidth() { return Math.min(680, width - 48); }
+    private int panelHeight() { return Math.min(500, height - 48); }
     private int left() { return (width - panelWidth()) / 2; }
     private int top() { return (height - panelHeight()) / 2; }
     private int sidebar() { return customizing ? 0 : 174; }
