@@ -80,15 +80,33 @@ public abstract class FishingHookMixin implements FishingHookRodAccess {
         if (!(hook.level() instanceof net.minecraft.server.level.ServerLevel)) return;
 
         String argumentType = RWItems.getRodType(rod);
+        Player owner = hook.getPlayerOwner();
         if (rewritesmp$castRod.isEmpty() && argumentType != null) {
             rewritesmp$castRod = rod.copy();
-            Player owner = hook.getPlayerOwner();
             if (owner != null) {
                 String mainType = RWItems.getRodType(owner.getMainHandItem());
                 String offType = RWItems.getRodType(owner.getOffhandItem());
                 rewritesmp$offhandRod = argumentType.equals(offType) && !argumentType.equals(mainType);
             }
             RewriteSMPMod.LOGGER.info("[RewriteSMPMod] Recovered custom rod from retrieve argument: {}", argumentType);
+        }
+
+        // Vanilla may pass a non-tagged stack to retrieve. The actual held rod is
+        // the authoritative fallback when the hook constructor did not capture it.
+        if (rewritesmp$castRod.isEmpty() && owner != null) {
+            ItemStack main = owner.getMainHandItem();
+            ItemStack off = owner.getOffhandItem();
+            if (RWItems.getRodType(main) != null) {
+                rewritesmp$castRod = main.copy();
+                rewritesmp$offhandRod = false;
+            } else if (RWItems.getRodType(off) != null) {
+                rewritesmp$castRod = off.copy();
+                rewritesmp$offhandRod = true;
+            }
+            if (!rewritesmp$castRod.isEmpty()) {
+                RewriteSMPMod.LOGGER.info("[RewriteSMPMod] Recovered custom rod from player's held item: {}",
+                        RWItems.getRodType(rewritesmp$castRod));
+            }
         }
 
         RewriteSMPMod.LOGGER.info("[RewriteSMPMod] Fishing rod retrieve; argumentType={}, capturedType={}, triggered={}",
