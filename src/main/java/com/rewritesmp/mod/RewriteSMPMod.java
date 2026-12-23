@@ -11,6 +11,7 @@ public final class RewriteSMPMod implements ModInitializer {
     @Override
     public void onInitialize() {
         RWItems.register();
+        SpecialItems.register();
         LOGGER.info("RewriteSMPMod initialized.");
     }
 }
