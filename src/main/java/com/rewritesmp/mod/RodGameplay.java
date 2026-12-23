@@ -2,12 +2,9 @@ package com.rewritesmp.mod;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -80,7 +77,6 @@ public final class RodGameplay {
                 chicken.setPos(target.x + Math.cos(angle) * radius,
                         target.y + 1.0 + (i % 3) * 0.5,
                         target.z + Math.sin(angle) * radius);
-                if (chicken instanceof Mob mob) mob.addEffect(new MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 1));
                 level.addFreshEntity(chicken);
             }
         }
